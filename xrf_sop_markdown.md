@@ -1,344 +1,114 @@
-# Standard Operating Procedure: XRF Analysis of Lead (Pb) in Pressed Pellets
+# 6-Month Performance Summary
 
-**Document ID:** SOP-XRF-Pb-001  
-**Version:** 1.0  
-**Effective Date:** [Insert Date]  
-**Review Date:** [Annual Review]  
-**Approved By:** [Insert Name/Title]
+**Key Metrics Summary**:
+- **7 major journal publications** moved from submission/preparation to publication
+- **1 Best Exhibit Award** at major international show
+- **2 major software releases** (RamanLab, SpecimenPro)
+- **5 USC graduate student collaborations** resulting in publications
+- **Active science communication platform** (PoX Substack)
+- **Multiple NASA and NSF proposals** in development
+- **Significant collection development** through Gem and Mineral Council donations
 
----
 
-## 1. Purpose and Scope
 
-This Standard Operating Procedure (SOP) describes the quantitative analysis of lead (Pb) in solid samples using X-ray fluorescence (XRF) spectroscopy with Si detector systems. The method employs pressed pellet sample preparation and Gaussian-A peak fitting for accurate quantification of Pb L-alpha emissions at 10.5 keV.
+##  Research Output & Academic Impact 
+* **Major Publications Since Last Review**:
+  * **PNAS** (2026): "Intercalated bacterial biofilms are intrinsic internal components of calcium-based kidney stones" (Schmidt et al.) - **PUBLISHED** - major breakthrough 
+  * **American Mineralogist** (2026): "Molecular Mechanisms of Magnesium Sulfate Crystallization: Bond Length Inversion and the Role of Hydration in Mineral Formation" (Celestian et al.) - **PUBLISHED** 
+  * **Geofluids** (2026): "Mineral Weathering Experiments for Terrestrial Planetary Analogs in a Continuous-Flow Reactor" (Weber et al.) - **PUBLISHED**
+  * **Chemical Geology** (2026): "Nitrogen mineral hosts in subduction zone metamorphosed ultramafic rocks" (Cooperdock et al.) - **PUBLISHED**
+  * **Canadian Journal of Mineralogy and Petrology** (2026): "Cadvanite, a New Cadmium Vanadate" - new mineral description
+  * **Applied and Environmental Microbiology** (2026): "Perchlorate Anaerobiosis in Haloferax volcanii" (Robinson et al.) - **PUBLISHED**
+  * **American Journal of Science** (2025): "Evidence for Low Dissolved Silica in mid-Mesozoic Oceans" (Yager et al.)
 
-**Applicable Sample Types:** Solid materials suitable for grinding and pellet pressing  
-**Detection Range:** 10 ppm to 10,000+ ppm Pb  
-**Precision:** <5% RSD (typically 2-3% RSD)  
-**Accuracy:** ±5% (with proper calibration)
+* **New Manuscripts Submitted/In Review**:
+  * Hell Creek Formation coprolite paper (Carroll et al.) - 3D-preserved feathers with XRD mineralogical analysis
+  * Additional kidney stone microstructure manuscript (Mousavi et al.) - correlative micro-CT and Raman
+  * Publlication for Rock & Minerals about minerals as art.
+  * Pb update in zeolite clinoptilolite
+  * Mn local structure distortion in LMO spinel and Al stabilization enegetics
 
----
+ 
 
-## 2. Safety Considerations
+##  Recognition & Awards 
+* **Best Educational Exhibit** - Tucson Gem & Mineral Show 2026 for "GAMIN': gems and minerals in video games" (co-designed with Kriss Leftwich)
+  * Companion website: aaroncelestian.github.io/TGMS2026/
 
-- **Lead Exposure:** Follow appropriate safety protocols when handling Pb-containing samples
-- **Sample Preparation:** Use appropriate PPE during grinding and pressing operations
-- **X-ray Safety:** Ensure XRF instrument safety interlocks are functional
-- **Chemical Safety:** Handle binder materials according to MSDS recommendations
+##  Grant Activity & Upcoming Proposals 
+* **Still Pending**: NSF Single Crystal XRD ($490k) - remains under review
+* **New Proposals in Development**:
+  * NASA Solar System Science proposals (with S.M. Perl)
+  * NSF Fire resilience and materials development (~$300k) - new initiative
+  * DoE Biomining and REE sequestration - expanded scope for domestic critical materials
 
----
+##  Software & Technical Innovation 
+* **RamanLab Software Suite** (2025) - **PUBLISHED AND DEPLOYED**:
+  * Comprehensive cross-platform software for advanced Raman spectroscopy analysis
+  * Successfully reverse-engineered HORIBA LabSpec 6 binary formats (.l6s and .l6m) for open-source integration
+  * Implemented anatase vs. Magnéli phase discrimination pipeline (98.6% LOOCV accuracy)
+  * Active use across multiple research projects and publications
+  * Authorea preprint published
 
-## 3. Equipment and Materials
+* **SpecimenPro** - iOS specimen collection management application
+  * Published on App Store
+  * Professional museum collection management tool
 
-### 3.1 Instrumentation
-- XRF spectrometer with Si detector
-- X-ray tube capable of 50 kV operation
-- Sample positioning system with 1.2 mm beam collimation
-- Dead time monitoring capability
+## Public Scholarship & Science Communication
+* ***Unearthed* Exhibit** - Natural History Museum of Los Angeles County
+  * Featured in *Mineralogical Record* review (vol. 57)
 
-### 3.2 Sample Preparation Equipment
-- Sample grinder (target: <75 μm particle size)
-- Analytical balance (±0.001 g precision)
-- Pellet press capable of 5 tons pressure
-- 15 mm diameter pressing die
-- Mixing equipment
+* **PoX (Pocketful of Xtals) Substack** - Active science communication platform
+  * Rigorous science writing for public audiences
+  * Integration of mineralogy with broader cultural and scientific contexts
+  * Building engaged audience for museum science
+  * Book in development
 
-### 3.3 Materials
-- Binding agent (e.g., wax, cellulose, or appropriate binder)
-- Cleaning solvents for die maintenance
-- Certified Reference Materials (CRMs) for calibration
-- NIST standards for Pb quantification
+* **Media Features**:
+  * **Eos (AGU)** feature article on wildfire ash mineral analysis
 
----
+## Intellectual Property
+* **Provisional Patent Filed**: Bio-mining Lithium and Critical Materials (US Patent Office 2025, with S.M. Perl)
 
-## 4. Sample Preparation Protocol
+## Collections & Development
+* **Gem and Mineral Council Donations**: Secured significant mineral specimen donations supporting research and exhibition collections
 
-### 4.1 Sample Grinding
-1. **Grinding Procedure:**
-   - Grind sample to uniform particle size (<75 μm)
-   - Ensure complete homogenization
-   - Avoid contamination between samples
-   - Document grinding time and conditions
+## Student Mentorship & Training
+* **USC Graduate Students**: Active collaboration with 5 USC PhD students on projects spanning microbialite formation, stromatolite geochemistry, ocean chemistry evolution, and early animal impacts on biogeochemical cycles
 
-2. **Quality Check:**
-   - Verify particle size distribution if critical
-   - Ensure no visible heterogeneity
+* **PhD Student Advising**: 
+  * Melonie Nguyen - Two major proposals (Triassic-Jurassic carbonate concretions; halite fluid inclusion biosignature preservation)
+  * Developed comprehensive feedback documents and defense questions
 
-### 4.2 Sample Weighing
-1. **Precise Weighing:**
-   - Weigh **2.000 ± 0.001 g** of ground sample
-   - Weigh **0.400 ± 0.001 g** of binder
-   - Record all masses in laboratory notebook
-   - Calculate dilution factor: 2.0/(2.0+0.4) = 0.833
+* **UNLAB Mentorship**: Continued active engagement with undergraduate researchers
 
-2. **Documentation:**
-   - Sample ID and description
-   - Preparation date and analyst
-   - Actual masses (not target masses)
+* **Collaborative Training**: Multiple early-career researchers on advanced Raman, XRD, and micro-CT techniques
 
-### 4.3 Mixing and Homogenization
-1. **Mixing Protocol:**
-   - Combine sample and binder in mixing container
-   - Mix thoroughly for **2 minutes minimum**
-   - Ensure uniform distribution
-   - Avoid static buildup
+## Institutional Service & Cross-Departmental Collaboration
+* **New Analytical Support Projects**:
+  * Smilodon Li/F characterization (LBTP collaboration)
+  * Conservation material identification
+  * Entomology specimen analysis
+* Free equipment access and training for museum colleagues
+* Donor relations and institutional communications (navigated high-value gemstone loan logistics, mineral dealer relations)
 
-### 4.4 Pellet Pressing
-1. **Die Preparation:**
-   - Clean 15 mm die with appropriate solvent
-   - Ensure die is completely dry
-   - Check for damage or wear
+## Invited Talks & Panel Discussions
 
-2. **Pressing Procedure:**
-   - Transfer mixture to 15 mm die
-   - Distribute evenly in die cavity
-   - Apply **5 tons pressure** for **5 minutes**
-   - Maintain consistent pressure throughout pressing time
+* MSA Distinguished Lecturer Series (2024-2025): Completed distinguished lecturer series with multiple invited talks delivered across the United States representing the Mineralogical Society of America
+* Rotary Club Presentation: "Beyond the Display Case" - invited talk on how mineral collections enable medical and clean energy breakthroughs, demonstrating the translational impact of museum science
+* Oxnard Gem Club (March 4, 2026): Invited presentation via Zoom to engage the local mineral collecting community
+* Society of Mineral Museum Professionals (SMMP) Panel (February 12, 2026, Tucson): Served as panelist on "The Future of Mineralogical Education" alongside Prof. Barbara Dutrow (LSU), Dr. John Rakovan (New Mexico Tech), and Susan Leib (University of Arizona) at the SMMP Annual Meeting during the Tucson Gem & Mineral Show
+* Tucson Fine Mineral Gallery (TFMG) (February 2026, Tucson): Invited talk on mineralogy and biomedical science, covering kidney stone mineralogy, pharmaceutical collaborations with AstraZeneca on hyperkalemia treatments, and the development of mineral-based cancer drug carriers
 
-3. **Pellet Quality Assessment:**
-   - Remove pellet carefully from die
-   - Inspect for cracks, chips, or other defects
-   - Weigh pellet (target: **2.40 ± 0.05 g**)
-   - Record pellet thickness if measured
-   - Reject pellets with visible defects
+## Diversity & Inclusion Initiatives
 
----
+Aaron has demonstrated sustained commitment to expanding access to mineralogy and engaging communities traditionally underrepresented in museum science through free educational tools, public outreach, and culturally responsive science communication.
 
-## 5. XRF Instrument Setup
+* Continued diversity workshops and tailored museum programming
+* Outreach events for underprivileged children
+* Creating inclusive research environment where diverse voices are celebrated
 
-### 5.1 Instrumental Parameters
-| Parameter | Setting | Notes |
-|-----------|---------|-------|
-| **Tube Voltage** | 50 kV | Fixed parameter |
-| **Tube Current** | Auto | Optimize for dead time |
-| **Beam Size** | 1.2 mm | Fixed collimation |
-| **Filters** | None | No filters used |
-| **Detector** | Si detector | Energy resolution <150 eV |
-| **Measurement Time** | 30 seconds | Live time, not real time |
-| **Target Dead Time** | 20% ± 5% | Optimal range: 15-25% |
+Over the past six months, I have worked to make mineralogy accessible to broader audiences who are typically excluded from our field. I released RamanLab and SpecimenPro as free software to help the science and collecting communities who cannot afford expensive data analysis and curation software. I won Best Educational Exhibit at the 2026 Tucson Gem & Mineral Show for the GAMIN' video game mineralogy exhibit, which reached young people who didn't know how much mineralogy impacted their gameplay—engaging a demographic that traditionally isn't reached by museum mineralogy. My PoX Substack science communication platform makes mineralogy accessible to public audiences while respectfully acknowledging Indigenous practices and knowledge. I participate in outreach events when asked, provide free analytical support across museum departments to colleagues who need it, and continue fostering an environment where underrepresented voices are heard, valued, and empowered through diversity workshops, tailored museum programming for minority groups, and outreach events for underprivileged children.
 
-### 5.2 Dead Time Optimization
-1. **Initial Setup:**
-   - Position pellet in sample holder
-   - Ensure 1.2 mm beam hits sample surface
-   - Start with moderate tube current
-
-2. **Current Optimization:**
-   - Adjust tube current to achieve 15-25% dead time
-   - Monitor count rate stability
-   - Record final current and dead time settings
-   - **Critical:** Dead time must be within 15-25% range
-
-### 5.3 Quality Checks
-- Verify beam alignment using positioning standards
-- Check energy calibration with known peaks
-- Confirm detector resolution meets specifications
-- Monitor tube stability throughout session
 
 ---
 
-## 6. Measurement Protocol
-
-### 6.1 Sample Positioning
-1. **Positioning Procedure:**
-   - Place pellet in sample holder with smooth surface facing detector
-   - Ensure pellet is flat and secure
-   - Verify beam hits pellet center (avoid edges)
-   - Check that measurement area is representative
-
-### 6.2 Measurement Sequence
-1. **Individual Measurements:**
-   - Measure each pellet for **30 seconds** (live time)
-   - Record dead time percentage for each measurement
-   - Collect **minimum 6 replicate measurements** per sample
-   - Monitor count rate stability during measurements
-
-2. **Data Quality Criteria:**
-   - Dead time: 15-25% for each measurement
-   - Count rate stability: <5% variation during measurement
-   - Spectral quality: Clear Pb L-alpha peak at 10.5 keV
-
-### 6.3 Quality Control Measurements
-1. **Reference Materials:**
-   - Analyze certified reference material every **10 samples**
-   - Use matrix-matched CRMs when available
-   - Document CRM results and compare to certified values
-
-2. **Blank Analysis:**
-   - Analyze blank pellet (binder only) **daily**
-   - Monitor blank levels for contamination
-   - Establish control limits for blank measurements
-
-3. **Duplicate Analysis:**
-   - Prepare and analyze duplicate pellets from same sample
-   - Target: <5% RSD between duplicates
-   - Investigate if precision exceeds limits
-
----
-
-## 7. Data Analysis Protocol
-
-### 7.1 Spectral Processing
-1. **Peak Integration:**
-   - Apply Gaussian-A fitting to Pb L-alpha peak
-   - Integration region: 9.8 - 11.2 keV (typical)
-   - Background subtraction: Linear baseline
-   - Calculate integrated intensity (background-corrected)
-
-2. **Interference Check:**
-   - Verify no spectral interferences near 10.5 keV
-   - Check for As K-alpha overlap (10.54 keV)
-   - Document any unusual spectral features
-
-### 7.2 Calibration Application
-1. **NIST Calibration Curve:**
-   - Apply calibration: **Concentration = 13.8913 × Intensity + 0**
-   - This gives concentration in pellet
-   - Correct for dilution: **Original Concentration = Pellet Conc ÷ 0.833**
-
-2. **Statistical Analysis:**
-   - Calculate mean integrated intensity from replicates
-   - Calculate standard deviation and RSD
-   - Apply calibration to mean intensity
-   - Propagate uncertainties through calculations
-
-### 7.3 Uncertainty Assessment
-**Typical Uncertainty Budget:**
-- Sample weighing: ±0.05%
-- Binder weighing: ±0.25%
-- XRF precision: ±2.0%
-- Calibration: ±3.0%
-- **Total combined uncertainty: ±3.7%** (k=1)
-
----
-
-## 8. Quality Control and Acceptance Criteria
-
-### 8.1 Precision Criteria
-| Parameter | Acceptance Limit | Action if Exceeded |
-|-----------|------------------|-------------------|
-| **Sample RSD** | <5% | Investigate sample homogeneity |
-| **Duplicate RSD** | <5% | Repeat sample preparation |
-| **CRM Recovery** | 95-105% | Check calibration |
-| **Dead Time** | 15-25% | Adjust tube current |
-
-### 8.2 Control Charts
-- Maintain control charts for:
-  - CRM recovery over time
-  - Blank levels
-  - Measurement precision
-  - Dead time stability
-
-### 8.3 Corrective Actions
-| Issue | Probable Cause | Corrective Action |
-|-------|----------------|-------------------|
-| High RSD (>5%) | Sample inhomogeneity | Re-grind and re-prepare |
-| Low dead time (<15%) | Low tube current | Increase current or check positioning |
-| High dead time (>25%) | High tube current | Decrease current |
-| Poor CRM recovery | Calibration drift | Re-calibrate with standards |
-| Spectral interference | Sample composition | Verify peak identification |
-
----
-
-## 9. Results Reporting
-
-### 9.1 Required Information
-**For each sample, report:**
-- Sample identification
-- Number of replicate measurements
-- Mean Pb concentration ± standard deviation
-- Relative standard deviation (RSD)
-- Measurement conditions (dead time, count time)
-- Date of analysis and analyst
-
-### 9.2 Detection Limits
-- **Limit of Detection (LOD):** Calculate from blank measurements
-- **Limit of Quantification (LOQ):** Report as 3.3 × LOD
-- **Typical LOD:** 5-10 ppm Pb (depends on matrix)
-
-### 9.3 Uncertainty Statement
-- Report expanded uncertainty (k=2, ~95% confidence)
-- Include all significant uncertainty sources
-- Typical expanded uncertainty: ±7-10%
-
----
-
-## 10. Maintenance and Troubleshooting
-
-### 10.1 Routine Maintenance
-**Daily:**
-- Check dead time optimization
-- Analyze blank pellet
-- Verify beam alignment
-
-**Weekly:**
-- Clean sample chamber
-- Check calibration with CRM
-- Inspect pressing die condition
-
-**Monthly:**
-- Energy calibration verification
-- Detector resolution check
-- Complete system performance verification
-
-### 10.2 Common Issues and Solutions
-
-| Problem | Symptoms | Solution |
-|---------|----------|----------|
-| **Poor precision** | High RSD (>5%) | Check sample prep, verify dead time |
-| **Calibration drift** | CRM recovery outside limits | Re-calibrate with fresh standards |
-| **Low count rates** | Dead time <15% | Increase tube current, check sample |
-| **Spectral artifacts** | Unusual peak shapes | Check detector resolution, energy cal |
-| **Pellet defects** | Cracks or chips | Re-press pellet, check die condition |
-
----
-
-## 11. Documentation and Records
-
-### 11.1 Required Records
-- Laboratory notebook with all measurements
-- Calibration certificates and verification data
-- Control chart data and trend analysis
-- Maintenance records and corrective actions
-- Sample preparation worksheets
-
-### 11.2 Data Retention
-- Raw spectral data: 5 years minimum
-- Calibration records: Life of calibration + 2 years
-- Quality control data: 3 years minimum
-- Method validation data: Permanent
-
----
-
-## 12. Method Validation Summary
-
-This method has been validated for:
-- **Accuracy:** Verified against NIST SRMs
-- **Precision:** <5% RSD demonstrated
-- **Linearity:** R² >0.999 over working range
-- **Detection limits:** Appropriate for intended use
-- **Robustness:** Stable under normal operating conditions
-
-**Last Validation Date:** [Insert Date]  
-**Next Review Date:** [Annual]
-
----
-
-## 13. References and Standards
-
-1. ASTM E1621 - Standard Guide for Elemental Analysis by Wavelength Dispersive X-Ray Fluorescence Spectrometry
-2. ISO 12677 - Chemical analysis of refractory products by X-ray fluorescence
-3. NIST SRM certificates for calibration standards
-4. Internal method validation studies
-
----
-
-**Document Control:**
-- Original Author: [Name]
-- Technical Review: [Name/Date]
-- Quality Assurance Review: [Name/Date]
-- Management Approval: [Name/Date]
-
----
-
-*This SOP should be reviewed annually and updated as needed to reflect current best practices and regulatory requirements.*
