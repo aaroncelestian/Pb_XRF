@@ -46,6 +46,21 @@ except ImportError:
     HAS_XRAYLIB = False
     XRFFundamentalParameters = None
 
+# Import IPJ / standards helpers
+try:
+    from xrf_ipj import (
+        olefile_available,
+        read_ipj_project,
+        group_spectra_by_root,
+        load_composition_csv,
+        apply_compositions_to_roots,
+        match_standard_name,
+        normalize_standard_name,
+    )
+    HAS_IPJ = True
+except ImportError:
+    HAS_IPJ = False
+
 # Helper function for zero-intercept linear regression
 def zero_intercept_regression(x, y):
     """
@@ -1737,6 +1752,9 @@ class XRFPeakFittingGUI(QMainWindow):
         self.processing_thread = None
         self.batch_results = []
         self.sample_groups = []
+        self.imported_ipj_projects = []
+        self.imported_standards = {}
+        self.composition_csv_path = None
         
         # Load saved calibrations into fitters
         self.load_saved_calibrations()
@@ -2212,8 +2230,40 @@ class XRFPeakFittingGUI(QMainWindow):
         )
         ref_buttons_row2.addWidget(self.view_standards_btn)
         
+        # Third row: IPJ standards import
+        ref_buttons_row3 = QHBoxLayout()
+        ref_buttons_row3.setSpacing(4)
+
+        self.import_ipj_btn = QPushButton("📥 Import IPJ Standards")
+        self.import_ipj_btn.setToolTip("Import renamed standard spectra from an INCA/XGT .ipj project")
+        self.import_ipj_btn.clicked.connect(self.import_standards_from_ipj)
+        self.import_ipj_btn.setStyleSheet(
+            "QPushButton { background-color: #00897B; }" +
+            compact_btn_style.format(hover_color="#00695C")
+        )
+        ref_buttons_row3.addWidget(self.import_ipj_btn)
+
+        self.import_composition_csv_btn = QPushButton("📄 Import Composition CSV")
+        self.import_composition_csv_btn.setToolTip("Load standard compositions in ppm. Can be done after IPJ import.")
+        self.import_composition_csv_btn.clicked.connect(self.import_composition_csv)
+        self.import_composition_csv_btn.setStyleSheet(
+            "QPushButton { background-color: #5C6BC0; }" +
+            compact_btn_style.format(hover_color="#3949AB")
+        )
+        ref_buttons_row3.addWidget(self.import_composition_csv_btn)
+
+        self.edit_compositions_btn = QPushButton("✏️ Edit Compositions")
+        self.edit_compositions_btn.setToolTip("Manually enter or edit imported standard compositions in ppm")
+        self.edit_compositions_btn.clicked.connect(self.edit_imported_compositions)
+        self.edit_compositions_btn.setStyleSheet(
+            "QPushButton { background-color: #8D6E63; }" +
+            compact_btn_style.format(hover_color="#6D4C41")
+        )
+        ref_buttons_row3.addWidget(self.edit_compositions_btn)
+
         ref_buttons_layout.addLayout(ref_buttons_row1)
         ref_buttons_layout.addLayout(ref_buttons_row2)
+        ref_buttons_layout.addLayout(ref_buttons_row3)
         
         ref_materials_layout.addLayout(ref_buttons_layout)
         
@@ -3735,7 +3785,8 @@ Calibrated Concentration: {concentration:.4f}
     def setup_reference_materials_table(self):
         """Setup the reference materials table with certified values"""
         elements = list(ELEMENT_DEFINITIONS.keys())
-        materials = list(REFERENCE_MATERIALS.keys())
+        materials_dict = self.get_reference_materials_dict()
+        materials = list(materials_dict.keys())
         
         self.ref_materials_table.setRowCount(len(elements))
         self.ref_materials_table.setColumnCount(len(materials) + 1)
@@ -3753,7 +3804,7 @@ Calibrated Concentration: {concentration:.4f}
             
             # Certified values for each material
             for j, material in enumerate(materials):
-                value = REFERENCE_MATERIALS[material].get(element)
+                value = materials_dict[material].get(element)
                 if value is not None:
                     if isinstance(value, str):
                         display_value = value
@@ -4922,6 +4973,15 @@ Calibrated Concentration: {concentration:.4f}
     
     def _get_certified_concentration(self, std_name, element_symbol):
         """Helper method to get certified concentration for a standard and element"""
+        imported = self.imported_standards.get(std_name)
+        if imported is None and HAS_IPJ:
+            matched = match_standard_name(std_name, self.imported_standards.keys())
+            imported = self.imported_standards.get(matched) if matched else None
+        if imported and imported.get("composition") and element_symbol in imported["composition"]:
+            try:
+                return float(imported["composition"][element_symbol])
+            except (TypeError, ValueError):
+                return None
         if std_name in REFERENCE_MATERIALS:
             cert_value = REFERENCE_MATERIALS[std_name].get(element_symbol)
             if cert_value and cert_value != "N/A":
@@ -5022,6 +5082,394 @@ Calibrated Concentration: {concentration:.4f}
                               "Please enter valid numeric values for slope and intercept.")
         except Exception as e:
             QMessageBox.critical(self, "Error", f"Failed to update calibration: {str(e)}")
+
+    def get_reference_materials_dict(self):
+        """Built-in standards plus imported IPJ/CSV/manual compositions."""
+        materials = {name: dict(values) for name, values in REFERENCE_MATERIALS.items()}
+        for std_name, info in self.imported_standards.items():
+            if std_name not in materials:
+                materials[std_name] = {element: None for element in ELEMENT_DEFINITIONS}
+            composition = info.get("composition") or {}
+            for element, ppm in composition.items():
+                if element in ELEMENT_DEFINITIONS and ppm is not None:
+                    materials[std_name][element] = float(ppm)
+        return materials
+
+    def resolve_imported_standard_name(self, root_name):
+        """Map an IPJ root name onto a built-in standard when they match."""
+        builtin = match_standard_name(root_name, REFERENCE_MATERIALS.keys()) if HAS_IPJ else None
+        if builtin:
+            return builtin
+        existing = match_standard_name(root_name, self.imported_standards.keys()) if HAS_IPJ else None
+        return existing or root_name
+
+    def _choose_ipj_project(self):
+        """Load IPJ files if needed and let the user pick one project."""
+        if not self.imported_ipj_projects:
+            if not self._load_ipj_projects_from_dialog():
+                return None
+            if len(self.imported_ipj_projects) == 1:
+                return self.imported_ipj_projects[0]
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Select IPJ Project")
+        dialog.setMinimumWidth(520)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(QLabel("Several IPJ projects are loaded. Choose the project that contains the standards:"))
+
+        project_list = QListWidget()
+        for project in self.imported_ipj_projects:
+            item = QListWidgetItem(
+                f"{project['project_name']}  |  {project['filename']}  |  {project['n_spectra']} spectra"
+            )
+            item.setData(Qt.ItemDataRole.UserRole, project["path"])
+            project_list.addItem(item)
+        project_list.setCurrentRow(0)
+        layout.addWidget(project_list)
+
+        button_row = QHBoxLayout()
+        add_btn = QPushButton("Add IPJ Files...")
+        ok_btn = QPushButton("Use Selected Project")
+        cancel_btn = QPushButton("Cancel")
+        button_row.addWidget(add_btn)
+        button_row.addStretch()
+        button_row.addWidget(ok_btn)
+        button_row.addWidget(cancel_btn)
+        layout.addLayout(button_row)
+
+        chosen = {"project": None}
+
+        def add_more():
+            if self._load_ipj_projects_from_dialog():
+                project_list.clear()
+                for project in self.imported_ipj_projects:
+                    item = QListWidgetItem(
+                        f"{project['project_name']}  |  {project['filename']}  |  {project['n_spectra']} spectra"
+                    )
+                    item.setData(Qt.ItemDataRole.UserRole, project["path"])
+                    project_list.addItem(item)
+                project_list.setCurrentRow(project_list.count() - 1)
+
+        def accept_selection():
+            current = project_list.currentItem()
+            if current is None:
+                QMessageBox.warning(dialog, "No Project Selected", "Please select an IPJ project.")
+                return
+            path = current.data(Qt.ItemDataRole.UserRole)
+            for project in self.imported_ipj_projects:
+                if project["path"] == path:
+                    chosen["project"] = project
+                    break
+            dialog.accept()
+
+        add_btn.clicked.connect(add_more)
+        ok_btn.clicked.connect(accept_selection)
+        cancel_btn.clicked.connect(dialog.reject)
+        project_list.itemDoubleClicked.connect(lambda *_: accept_selection())
+
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return None
+        return chosen["project"]
+
+    def _load_ipj_projects_from_dialog(self):
+        file_paths, _ = QFileDialog.getOpenFileNames(
+            self,
+            "Select IPJ Project Files",
+            "",
+            "IPJ Projects (*.ipj *.IPJ);;All Files (*)",
+        )
+        if not file_paths:
+            return False
+
+        loaded_any = False
+        errors = []
+        existing_paths = {project["path"] for project in self.imported_ipj_projects}
+        for file_path in file_paths:
+            abs_path = os.path.abspath(file_path)
+            if abs_path in existing_paths:
+                loaded_any = True
+                continue
+            try:
+                project = read_ipj_project(abs_path)
+                if project["n_spectra"] == 0:
+                    errors.append(f"{os.path.basename(abs_path)}: no spectra found")
+                    continue
+                self.imported_ipj_projects.append(project)
+                existing_paths.add(abs_path)
+                loaded_any = True
+            except Exception as exc:
+                errors.append(f"{os.path.basename(abs_path)}: {exc}")
+
+        if errors:
+            QMessageBox.warning(self, "IPJ Import Warning", "Some projects could not be read:\n\n" + "\n".join(errors))
+        return loaded_any
+
+    def import_standards_from_ipj(self):
+        """Import renamed standard spectra from an IPJ project."""
+        if not HAS_IPJ:
+            QMessageBox.warning(self, "IPJ Support Missing", "The IPJ import module could not be loaded.")
+            return
+        if not olefile_available():
+            QMessageBox.warning(
+                self,
+                "olefile Required",
+                "Reading .ipj files requires the olefile package.\n\nInstall it with:\npip install olefile",
+            )
+            return
+
+        project = self._choose_ipj_project()
+        if not project:
+            return
+
+        groups = group_spectra_by_root(project["spectra"], include_sum=False)
+        if not groups:
+            QMessageBox.warning(self, "No Spectra", "No usable spectra were found in the selected IPJ project.")
+            return
+
+        selected_roots = self._select_ipj_standard_groups(project, groups)
+        if not selected_roots:
+            return
+
+        for root_name in selected_roots:
+            resolved = self.resolve_imported_standard_name(root_name)
+            spectra = groups[root_name]
+            previous = self.imported_standards.get(resolved, {})
+            self.imported_standards[resolved] = {
+                "root_name": root_name,
+                "display_name": resolved,
+                "spectra": spectra,
+                "composition": previous.get("composition") or {},
+                "source_ipj": project["path"],
+                "csv_name": previous.get("csv_name"),
+            }
+
+        self.setup_reference_materials_table()
+
+        csv_choice = QMessageBox.question(
+            self,
+            "Composition CSV",
+            "Standards spectra were imported.\n\n"
+            "Load a composition CSV now?\n"
+            "The header row should contain the standard names, with element values in ppm.\n\n"
+            "You can also skip this and import the CSV or enter compositions later.",
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+        )
+        if csv_choice == QMessageBox.StandardButton.Yes:
+            self.import_composition_csv()
+        else:
+            missing = [name for name, info in self.imported_standards.items() if not info.get("composition")]
+            extra = ""
+            if missing:
+                extra = (
+                    "\n\nThese imported standards still need compositions:\n- "
+                    + "\n- ".join(missing)
+                    + "\n\nUse Import Composition CSV or Edit Compositions before calibrating."
+                )
+            QMessageBox.information(
+                self,
+                "IPJ Standards Imported",
+                f"Imported {len(selected_roots)} standard group(s) from {project['project_name']}."
+                + extra,
+            )
+
+    def _select_ipj_standard_groups(self, project, groups):
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Select Standards from IPJ")
+        dialog.setMinimumSize(640, 480)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(QLabel(
+            f"Project: {project['project_name']}"
+            + (f"  ({project['instrument']})" if project.get("instrument") else "")
+            + "\nRename spectra in the IPJ so replicates share a root name, for example Till-1_1, Till-1_2.\n"
+            "Select the standards to import:"
+        ))
+
+        table = QTableWidget(len(groups), 4)
+        table.setHorizontalHeaderLabels(["Use", "Standard Root", "Replicates", "Spectrum Names"])
+        checkboxes = []
+        roots = list(groups.keys())
+        for row, root_name in enumerate(roots):
+            spectra = groups[root_name]
+            checkbox = QCheckBox()
+            checkbox.setChecked(True)
+            checkboxes.append(checkbox)
+            checkbox_widget = QWidget()
+            checkbox_layout = QHBoxLayout(checkbox_widget)
+            checkbox_layout.addWidget(checkbox)
+            checkbox_layout.setAlignment(Qt.AlignmentFlag.AlignCenter)
+            checkbox_layout.setContentsMargins(0, 0, 0, 0)
+            table.setCellWidget(row, 0, checkbox_widget)
+
+            root_item = QTableWidgetItem(root_name)
+            root_item.setFlags(root_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            table.setItem(row, 1, root_item)
+
+            count_item = QTableWidgetItem(str(len(spectra)))
+            count_item.setFlags(count_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            table.setItem(row, 2, count_item)
+
+            names_item = QTableWidgetItem(", ".join(spectrum["name"] for spectrum in spectra))
+            names_item.setFlags(names_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            table.setItem(row, 3, names_item)
+
+        table.resizeColumnsToContents()
+        layout.addWidget(table)
+
+        buttons = QHBoxLayout()
+        import_btn = QPushButton("Import Selected Standards")
+        cancel_btn = QPushButton("Cancel")
+        buttons.addStretch()
+        buttons.addWidget(import_btn)
+        buttons.addWidget(cancel_btn)
+        layout.addLayout(buttons)
+
+        selected = {"roots": []}
+
+        def accept_selection():
+            chosen = [roots[i] for i, checkbox in enumerate(checkboxes) if checkbox.isChecked()]
+            if not chosen:
+                QMessageBox.warning(dialog, "No Standards Selected", "Select at least one standard group.")
+                return
+            selected["roots"] = chosen
+            dialog.accept()
+
+        import_btn.clicked.connect(accept_selection)
+        cancel_btn.clicked.connect(dialog.reject)
+
+        if dialog.exec() != QDialog.DialogCode.Accepted:
+            return []
+        return selected["roots"]
+
+    def import_composition_csv(self):
+        """Import standard compositions from a CSV file. Values must be in ppm."""
+        if not HAS_IPJ:
+            QMessageBox.warning(self, "Import Unavailable", "The standards import module could not be loaded.")
+            return
+
+        file_path, _ = QFileDialog.getOpenFileName(
+            self,
+            "Select Composition CSV",
+            "",
+            "CSV Files (*.csv);;All Files (*)",
+        )
+        if not file_path:
+            return
+
+        try:
+            compositions = load_composition_csv(file_path)
+        except Exception as exc:
+            QMessageBox.critical(self, "CSV Import Failed", str(exc))
+            return
+
+        self.composition_csv_path = file_path
+        # Match CSV names against imported IPJ roots and built-in standard names.
+        root_lookup = {}
+        for std_name, info in self.imported_standards.items():
+            root_lookup[info.get("root_name", std_name)] = std_name
+            root_lookup[std_name] = std_name
+
+        matched_count = 0
+        unmatched_csv = []
+        for csv_name, values in compositions.items():
+            resolved = match_standard_name(csv_name, list(root_lookup.keys()) + list(REFERENCE_MATERIALS.keys()) + list(self.imported_standards.keys()))
+            if resolved is None:
+                unmatched_csv.append(csv_name)
+                continue
+            std_name = root_lookup.get(resolved, resolved)
+            if std_name not in self.imported_standards:
+                # CSV can also update built-in names before spectra are imported.
+                self.imported_standards[std_name] = {
+                    "root_name": csv_name,
+                    "display_name": std_name,
+                    "spectra": [],
+                    "composition": {},
+                    "source_ipj": None,
+                    "csv_name": csv_name,
+                }
+            filtered = {el: ppm for el, ppm in values.items() if el in ELEMENT_DEFINITIONS}
+            self.imported_standards[std_name]["composition"] = filtered
+            self.imported_standards[std_name]["csv_name"] = csv_name
+            matched_count += 1
+
+        self.setup_reference_materials_table()
+
+        message = f"Loaded compositions for {matched_count} standard(s) from:\n{os.path.basename(file_path)}"
+        if unmatched_csv:
+            message += "\n\nCSV standards that did not match an imported or built-in name:\n- " + "\n- ".join(unmatched_csv)
+        missing = [name for name, info in self.imported_standards.items() if info.get("spectra") and not info.get("composition")]
+        if missing:
+            message += "\n\nImported spectra still missing compositions:\n- " + "\n- ".join(missing)
+        QMessageBox.information(self, "Composition CSV Imported", message)
+
+    def edit_imported_compositions(self):
+        """Manually enter or edit ppm compositions for imported standards."""
+        standards = list(self.imported_standards.keys())
+        if not standards:
+            QMessageBox.information(
+                self,
+                "No Imported Standards",
+                "Import standards from an IPJ project first, or load a composition CSV.",
+            )
+            return
+
+        dialog = QDialog(self)
+        dialog.setWindowTitle("Edit Standard Compositions (ppm)")
+        dialog.setMinimumSize(720, 480)
+        layout = QVBoxLayout(dialog)
+        layout.addWidget(QLabel("Enter certified concentrations in ppm. Leave a cell blank if that element is not certified."))
+
+        elements = list(ELEMENT_DEFINITIONS.keys())
+        table = QTableWidget(len(elements), len(standards) + 1)
+        table.setHorizontalHeaderLabels(["Element"] + standards)
+        for row, element in enumerate(elements):
+            element_item = QTableWidgetItem(f"{element} ({ELEMENT_DEFINITIONS[element]['name']})")
+            element_item.setFlags(element_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
+            table.setItem(row, 0, element_item)
+            for col, std_name in enumerate(standards, start=1):
+                composition = self.imported_standards[std_name].get("composition") or {}
+                value = composition.get(element, "")
+                table.setItem(row, col, QTableWidgetItem("" if value == "" else str(value)))
+        table.resizeColumnsToContents()
+        layout.addWidget(table)
+
+        buttons = QHBoxLayout()
+        save_btn = QPushButton("Save Compositions")
+        cancel_btn = QPushButton("Cancel")
+        buttons.addStretch()
+        buttons.addWidget(save_btn)
+        buttons.addWidget(cancel_btn)
+        layout.addLayout(buttons)
+
+        def save_values():
+            for col, std_name in enumerate(standards, start=1):
+                composition = {}
+                for row, element in enumerate(elements):
+                    item = table.item(row, col)
+                    text = item.text().strip() if item else ""
+                    if not text:
+                        continue
+                    try:
+                        composition[element] = float(text)
+                    except ValueError:
+                        QMessageBox.warning(dialog, "Invalid Value", f"{std_name} / {element} is not a number.")
+                        return
+                self.imported_standards[std_name]["composition"] = composition
+            self.setup_reference_materials_table()
+            dialog.accept()
+
+        save_btn.clicked.connect(save_values)
+        cancel_btn.clicked.connect(dialog.reject)
+        dialog.exec()
+
+    def get_imported_standard_spectra(self, material_name):
+        """Return imported IPJ spectra for a standard, matching Till 1 to Till-1."""
+        if material_name in self.imported_standards and self.imported_standards[material_name].get("spectra"):
+            return self.imported_standards[material_name]["spectra"]
+        if HAS_IPJ:
+            matched = match_standard_name(material_name, self.imported_standards.keys())
+            if matched and self.imported_standards[matched].get("spectra"):
+                return self.imported_standards[matched]["spectra"]
+        return []
     
     def create_calibration_from_standards(self):
         """Create calibration curve from reference material standards"""
@@ -5740,7 +6188,7 @@ Calibrated Concentration: {concentration:.4f}
             available_standards = []
             concentrations = []
             
-            for material_name, material_data in REFERENCE_MATERIALS.items():
+            for material_name, material_data in self.get_reference_materials_dict().items():
                 value = material_data.get(element)
                 if value is not None and value != "N/A":
                     try:
@@ -5882,7 +6330,16 @@ Calibrated Concentration: {concentration:.4f}
             file_table.setCellWidget(i, 2, btn_widget)
             
             # Status
-            status_item = QTableWidgetItem("No files selected")
+            imported_spectra = self.get_imported_standard_spectra(material)
+            if imported_spectra:
+                file_paths[material] = {
+                    "source": "ipj",
+                    "spectra": imported_spectra,
+                }
+                status_item = QTableWidgetItem(f"✓ {len(imported_spectra)} spectra from IPJ")
+                status_item.setBackground(QColor(144, 238, 144))
+            else:
+                status_item = QTableWidgetItem("No files selected")
             status_item.setFlags(status_item.flags() & ~Qt.ItemFlag.ItemIsEditable)
             file_table.setItem(i, 3, status_item)
             status_labels.append(status_item)
@@ -6246,65 +6703,38 @@ Calibrated Concentration: {concentration:.4f}
             if material not in file_paths:
                 continue
             
-            # Get list of files for this material (can be single file or multiple)
+            # Get spectra for this material from IPJ memory or files
             material_files = file_paths[material]
-            if not isinstance(material_files, list):
-                material_files = [material_files]  # Convert single file to list
+            spectra_xy = []
+            if isinstance(material_files, dict) and material_files.get("source") == "ipj":
+                for spectrum in material_files.get("spectra", []):
+                    spectra_xy.append((spectrum["x"], spectrum["y"], spectrum.get("name", "IPJ spectrum")))
+            else:
+                if not isinstance(material_files, list):
+                    material_files = [material_files]  # Convert single file to list
+                for file_path in material_files:
+                    data = self.read_xrf_file(file_path)
+                    if data is None:
+                        self.multi_calibration_progress.append(f"  ✗ {os.path.basename(str(file_path))}: Failed to load")
+                        continue
+                    spectra_xy.append((data[0], data[1], os.path.basename(str(file_path))))
             
-            self.multi_calibration_progress.append(f"🔬 Analyzing {material} ({len(material_files)} spectra)...")
+            self.multi_calibration_progress.append(f"🔬 Analyzing {material} ({len(spectra_xy)} spectra)...")
             QApplication.processEvents()  # Update UI
             
             # Store intensities for each element from all files of this material
             material_element_intensities = {}
             
-            # Analyze each file for this material
-            for file_idx, file_path in enumerate(material_files):
+            # Analyze each spectrum for this material
+            for file_idx, (x, y, spectrum_label) in enumerate(spectra_xy):
                 try:
-                    # Load the file
-                    data = self.read_xrf_file(file_path)
-                    if data is None:
-                        self.multi_calibration_progress.append(f"  ✗ File {file_idx+1}: Failed to load")
-                        continue
-                    
-                    x, y = data
+                    data = (x, y)
                     
                     # Analyze each element in this file
                     for element, standards, concentrations in calibratable_elements:
-                        # Check if this is a custom standard
-                        is_custom = hasattr(self, 'custom_standards_data') and material in self.custom_standards_data
-                        
-                        if is_custom:
-                            # Custom standard - check if it has this element
-                            if element not in self.custom_standards_data[material]:
-                                continue
-                            cert_conc = self.custom_standards_data[material][element]
-                        else:
-                            # Built-in reference material
-                            if material not in standards:
-                                continue  # This material doesn't have this element
-                            
-                            # Get the certified concentration for this element in this material
-                            if material not in REFERENCE_MATERIALS:
-                                continue
-                            material_data = REFERENCE_MATERIALS[material]
-                            cert_value = material_data.get(element)
-                            
-                            if cert_value is None or cert_value == "N/A":
-                                continue
-                            
-                            # Parse concentration
-                            try:
-                                if isinstance(cert_value, str):
-                                    if '%' in cert_value:
-                                        if '<' in cert_value:
-                                            continue
-                                        cert_conc = float(cert_value.replace('%', '')) * 10000
-                                    else:
-                                        cert_conc = float(cert_value)
-                                else:
-                                    cert_conc = float(cert_value)
-                            except (ValueError, TypeError):
-                                continue
+                        cert_conc = self._get_certified_concentration(material, element)
+                        if cert_conc is None:
+                            continue
                         
                         # Create element-specific fitter
                         element_fitter = XRFPeakFitter(element=element)

@@ -70,9 +70,11 @@ If successful, a window will open with the XRF analysis application.
 
 ## File Formats Supported
 - `.txt`, `.csv`, `.xlsx`, `.dat`, `.emsa`, `.spc` (auto-detected)
+- `.ipj` INCA/XGT project files for importing renamed standard spectra
 
 ## Project Structure
 - `xrf_Pb_analysis.py` — Main application
+- `xrf_ipj.py` — INCA/XGT `.ipj` reader and standards CSV matching
 - `matplotlib_config.py` — Custom matplotlib style
 - `synthetic_data/` — Example data files
 - `xrf_sop_markdown.md` — Standard Operating Procedure (SOP)
